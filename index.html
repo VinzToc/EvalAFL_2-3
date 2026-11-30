@@ -68,7 +68,7 @@ header img:hover{transform:rotate(-5deg) scale(1.05)}
 <div class="card">
  <div class="row"><span id="status">Chargement…</span>
   <input id="file" type="file" accept=".xlsx,.csv,text/csv" hidden>
-  <button class="btn b" id="imp">📂 Importer (.xlsx Mes Apps EPS / .csv Pronote)</button></div>
+  <button class="btn b" id="imp">📂 Importer (.xlsx MesAppsEPS Prof / .csv Pronote)</button></div>
 </div>
 <div class="card">
  <div class="grid3">
@@ -88,7 +88,7 @@ header img:hover{transform:rotate(-5deg) scale(1.05)}
 </div>
 <div class="card"><div class="actions">
  <button class="btn g" id="save">💾 Enregistrer la séance</button>
- <button class="btn" id="exp">⬇ Exporter vers Mes Apps EPS (.xlsx)</button>
+ <button class="btn" id="exp">⬇ Exporter vers MesAppsEPS Prof (.xlsx)</button>
  <button class="btn r" id="del">🗑 Supprimer les données AFL 2-3</button>
 </div></div>
 </main>
@@ -96,7 +96,7 @@ header img:hover{transform:rotate(-5deg) scale(1.05)}
 <script src="version.js"></script>
 <script src="eps-core.js"></script>
 <script>
-const APP_ID='AFL2-3';            // nom de la feuille créée dans la base Mes Apps EPS
+const APP_ID='AFL2-3';            // nom de la feuille créée dans la base MesAppsEPS Prof
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PTS=['AFL2 = 6pts / AFL3 = 2pts','AFL2 = 4pts / AFL3 = 4pts','AFL2 = 2pts / AFL3 = 6pts'];
@@ -132,12 +132,12 @@ $('#dt').value=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getM
 $('#dt').addEventListener('input',touch);
 const dateFR=iso=>{const p=(iso||'').split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0].slice(2)}`:''};
 
-/* ── Base élèves (import automatique depuis la base partagée de Mes Apps EPS) ── */
+/* ── Base élèves (import automatique depuis la base partagée de MesAppsEPS Prof) ── */
 const cmp=(a,b)=>(a.nom+a.prenom).localeCompare(b.nom+b.prenom,'fr');
 async function load(){
  try{ELEVES=(await EPS.all()).sort(cmp)}catch(e){ELEVES=[]}
  let m=null;try{m=await EPS.meta()}catch(e){}
- $('#status').innerHTML=ELEVES.length?`✅ <b>${ELEVES.length}</b> élèves chargés depuis Mes Apps EPS`+(m?` · dernier import : ${esc(new Date(m.v).toLocaleString('fr-FR'))}`:''):'⚠ Aucune liste d’élèves sur cet appareil : ouvrez Mes Apps EPS pour importer l’export Pronote, ou importez ici le fichier .xlsx de la base.';
+ $('#status').innerHTML=ELEVES.length?`✅ <b>${ELEVES.length}</b> élèves chargés depuis MesAppsEPS Prof`+(m?` · dernier import : ${esc(new Date(m.v).toLocaleString('fr-FR'))}`:''):'⚠ Aucune liste d’élèves sur cet appareil : ouvrez MesAppsEPS Prof pour importer l’export Pronote, ou importez ici le fichier .xlsx de la base.';
  const cl=[...new Set(ELEVES.map(e=>e.classe))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'fr',{numeric:true})),c0=$('#fc').value;
  $('#fc').innerHTML='<option value="">Toutes les classes</option>'+cl.map(c=>`<option ${c===c0?'selected':''}>${esc(c)}</option>`).join('');
  fillStudents()}
@@ -177,13 +177,13 @@ async function saveSeance(){
  dirty=false;await load();toast('Séance enregistrée pour '+cur.nom+' '+cur.prenom+'.');return true}
 $('#save').onclick=saveSeance;
 
-/* ── Export vers Mes Apps EPS : base complète (.xlsx) avec la feuille AFL2-3 ── */
+/* ── Export vers MesAppsEPS Prof : base complète (.xlsx) avec la feuille AFL2-3 ── */
 $('#exp').onclick=async()=>{
  if(dirty&&cur&&confirm('La séance en cours n’est pas enregistrée.\nL’enregistrer avant l’export ?'))await saveSeance();
  if(!ELEVES.length){toast('Aucune base élèves à exporter : importez d’abord la liste.',true);return}
  try{const b=await EPS.exportXLSX(),a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([b],{type:EPS.XLSX_MIME}));a.download='liste_eleves_EPS.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  toast('Fichier exporté : à importer dans Mes Apps EPS.')}
+  toast('Fichier exporté : à importer dans MesAppsEPS Prof.')}
  catch(x){toast('Export impossible : '+(x.message||x),true)}};
 
 /* ── Suppression des données de cette application (la liste d'élèves est conservée) ── */
