@@ -67,8 +67,7 @@ header img:hover{transform:rotate(-5deg) scale(1.05)}
 <main>
 <div class="card">
  <div class="row"><span id="status">Chargement…</span>
-  <input id="file" type="file" accept=".xlsx,.csv,text/csv" hidden>
-  <button class="btn b" id="imp">📂 Importer (.xlsx MesAppsEPS Prof / .csv Pronote)</button></div>
+  </div>
 </div>
 <div class="card">
  <div class="grid3">
@@ -137,7 +136,7 @@ const cmp=(a,b)=>(a.nom+a.prenom).localeCompare(b.nom+b.prenom,'fr');
 async function load(){
  try{ELEVES=(await EPS.all()).sort(cmp)}catch(e){ELEVES=[]}
  let m=null;try{m=await EPS.meta()}catch(e){}
- $('#status').innerHTML=ELEVES.length?`✅ <b>${ELEVES.length}</b> élèves chargés depuis MesAppsEPS Prof`+(m?` · dernier import : ${esc(new Date(m.v).toLocaleString('fr-FR'))}`:''):'⚠ Aucune liste d’élèves sur cet appareil : ouvrez MesAppsEPS Prof pour importer l’export Pronote, ou importez ici le fichier .xlsx de la base.';
+ $('#status').innerHTML=ELEVES.length?`✅ <b>${ELEVES.length}</b> élèves chargés depuis MesAppsEPS Prof`+(m?` · dernier import : ${esc(new Date(m.v).toLocaleString('fr-FR'))}`:''):'⚠ Aucune liste d’élèves sur cet appareil : utilisez le bouton « 👥 Import des élèves depuis MesAppsEPS » du bandeau, en haut de l’écran.';
  const cl=[...new Set(ELEVES.map(e=>e.classe))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'fr',{numeric:true})),c0=$('#fc').value;
  $('#fc').innerHTML='<option value="">Toutes les classes</option>'+cl.map(c=>`<option ${c===c0?'selected':''}>${esc(c)}</option>`).join('');
  fillStudents()}
@@ -158,10 +157,6 @@ $('#fc').onchange=()=>{cur=null;fillStudents()};
 $('#fe').onchange=pick;
 
 /* ── Import manuel ── */
-$('#imp').onclick=()=>$('#file').click();
-$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const r=await EPS.importFile(f);await load();toast(`Import réussi : ${r.add} ajouté(s), ${r.upd} mis à jour`+(r.apps?`, ${r.apps} feuille(s) d’application lue(s).`:'.'))}
- catch(x){toast('Import impossible : '+(x.message||x),true)}};
 
 /* ── Enregistrement de la séance dans la base locale partagée (feuille « AFL2-3 ») ── */
 async function saveSeance(){
@@ -201,5 +196,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js');
 load();
 </script><script src="nouveautes.js" defer></script>
+<script src="portail-barre.js" data-pdc="prof" defer></script>
 <script src="footer.js" data-pdc="prof" defer></script>
 </body></html>
